@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connor's Clippings</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="header-bar">
+      <div class="header-brand pywebview-drag-region">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="6" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+          <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+          <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+        </svg>
+        <div class="brand-stack">
+          <span class="brand-title">Connor's Clippings</span>
+          <span id="header-status-pill" class="status-pill status-paused">
+            <span class="status-dot"></span>
+            <span id="header-status-text">Paused</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="power-toggle" class="power-switch armed" type="button" role="switch" aria-checked="true" title="Arm or Pause clipping">
+          <span class="power-track">
+            <span class="power-thumb"></span>
+          </span>
+          <span id="power-label" class="power-label">ARMED</span>
+        </button>
+
+        <button id="chime-btn" class="icon-btn active" type="button" title="Toggle clip chime">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </button>
+
+        <button id="min-btn" class="icon-btn win-btn" type="button" title="Minimize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <button id="close-btn" class="icon-btn win-btn close-btn" type="button" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-body">
+      <!-- Center Hero Card (3 Distinct States: ready | not_ready | paused) -->
+      <section id="hero-card" class="hero-card state-not_ready" aria-live="polite">
+        <div class="hero-tower-wrap">
+          <!-- State 1: READY & ARMED (Red Pulsing Tower) -->
+          <svg class="tower-svg tower-ready" viewBox="0 0 120 90" fill="none" aria-hidden="true">
+            <path class="pulse-ring ring-outer" d="M22 44a42 42 0 0 1 0-28M98 16a42 42 0 0 1 0 28" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" />
+            <path class="pulse-ring ring-inner" d="M35 39a26 26 0 0 1 0-18M85 21a26 26 0 0 1 0 18" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round" />
+            <circle cx="60" cy="30" r="6" fill="#ef4444" />
+            <path d="M60 36L44 78M60 36L76 78M49 64h22M53 52h14" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+
+          <!-- State 2: NOT READY (Static Disconnected / Crossed-out Tower — NO pulsing, NO extra badge) -->
+          <svg class="tower-svg tower-not-ready" viewBox="0 0 120 90" fill="none" aria-hidden="true">
+            <circle cx="60" cy="30" r="5.5" stroke="#ef4444" stroke-width="2.4" />
+            <path d="M60 36L44 78M60 36L76 78M49 64h22M53 52h14" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="34" y1="14" x2="86" y2="74" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+
+          <!-- State 3: PAUSED (Muted Grey Static Tower) -->
+          <svg class="tower-svg tower-paused" viewBox="0 0 120 90" fill="none" aria-hidden="true">
+            <circle cx="60" cy="30" r="5.5" fill="#64748b" />
+            <path d="M60 36L44 78M60 36L76 78M49 64h22M53 52h14" stroke="#64748b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <h1 id="hero-title" class="hero-title">NOT READY</h1>
+
+        <div id="hero-hotkey-badge" class="hotkey-badge muted">
+          <span id="hotkey-key-label">F9</span>
+          <span id="hotkey-state-text">Waiting on checks</span>
+        </div>
+      </section>
+
+      <!-- System Status Checklist (4 rows) -->
+      <section class="panel checklist-panel" aria-label="System Status">
+        <div class="panel-header">
+          <span class="panel-title">System Checks</span>
+          <span id="locked-game-label" class="locked-game-chip" title="Locked game target">Auto-detect idle</span>
+        </div>
+        <div id="checklist-rows" class="checklist-rows"></div>
+      </section>
+
+      <!-- Friends Online Panel -->
+      <section class="panel friends-panel" aria-label="Friends Online">
+        <div class="panel-header">
+          <span class="panel-title">Squad Presence</span>
+          <span id="friends-count-pill" class="count-pill">0</span>
+        </div>
+        <div id="friends-list" class="friends-list">
+          <div class="friends-empty">No friends connected yet</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <div class="footer-meta">
+        <span id="footer-buffer">30s Video Buffer</span>
+        <span class="dot-sep">•</span>
+        <span>4s Cooldown</span>
+      </div>
+      <div class="footer-actions">
+        <button id="open-wizard-btn" class="text-btn" type="button">Setup Wizard</button>
+        <button id="open-settings-btn" class="icon-btn" type="button" title="Settings &amp; Test Clip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Setup Wizard Modal (Primary: 1-Click Auto-Setup + Fallback: Manual 4-Step Guide) -->
+  <div id="wizard-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="OBS Setup">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="wizard-modal-title">OBS 1-Click Setup</h2>
+          <span id="wizard-step-counter" class="step-pill hidden">Step 1 of 4</span>
+        </div>
+        <button id="wizard-close-btn" class="icon-btn" type="button" title="Close Setup">&times;</button>
+      </div>
+
+      <!-- Primary View: 1-Click OBS Auto-Setup -->
+      <div id="wizard-auto-view" class="modal-view">
+        <div class="modal-body">
+          <div id="auto-obs-not-installed" class="auto-setup-card hidden">
+            <div class="wiz-live-pill fail">OBS Studio not detected on this PC</div>
+            <p class="wiz-desc">Install OBS Studio once, then click <strong>Re-Check</strong> to run 1-Click Auto-Setup.</p>
+            <div class="wiz-btn-row">
+              <button id="auto-install-obs-btn" class="primary-btn" type="button">1-Click Install OBS</button>
+              <button id="auto-download-obs-link" class="secondary-btn" type="button">Manual Download</button>
+              <button id="auto-recheck-obs-btn" class="secondary-btn" type="button">Re-Check</button>
+            </div>
+          </div>
+
+          <div id="auto-obs-installed" class="auto-setup-card">
+            <div id="auto-setup-status-pill" class="wiz-live-pill">OBS Studio detected — ready to configure</div>
+            <p class="auto-reassurance">
+              Creates an isolated <strong>ConnorsClippings</strong> profile &amp; scene&mdash;won&apos;t touch your personal OBS settings.
+            </p>
+
+            <div class="wiz-options-row">
+              <label class="checkbox-row">
+                <input id="auto-wgc-toggle" type="checkbox" />
+                <span>Use Windows Graphics Capture (anti-cheat games)</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="auto-rnnoise-toggle" type="checkbox" checked />
+                <span>Attach RNNoise Mic Noise Suppression</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="auto-launch-toggle" type="checkbox" checked />
+                <span>Auto-launch OBS in background on startup</span>
+              </label>
+            </div>
+
+            <button id="auto-setup-run-btn" class="primary-btn auto-hero-btn" type="button">
+              1-Click Auto-Setup OBS
+            </button>
+
+            <div id="auto-progress-list" class="auto-progress-list hidden" aria-live="polite">
+              <div class="auto-step-row" data-step="install"><span class="auto-step-dot"></span><span class="auto-step-text">1. Verify OBS Studio install</span></div>
+              <div class="auto-step-row" data-step="close_obs"><span class="auto-step-dot"></span><span class="auto-step-text">2. Safely close OBS (aborts if recording)</span></div>
+              <div class="auto-step-row" data-step="write_files"><span class="auto-step-dot"></span><span class="auto-step-text">3. Write isolated ConnorsClippings profile &amp; WebSocket</span></div>
+              <div class="auto-step-row" data-step="launch_obs"><span class="auto-step-dot"></span><span class="auto-step-text">4. Launch OBS into ConnorsClippings</span></div>
+              <div class="auto-step-row" data-step="wait_ws"><span class="auto-step-dot"></span><span class="auto-step-text">5. Connect to OBS WebSocket</span></div>
+              <div class="auto-step-row" data-step="scene"><span class="auto-step-dot"></span><span class="auto-step-text">6. Create ConnorsClippings scene &amp; Track 1/2</span></div>
+              <div class="auto-step-row" data-step="global_audio"><span class="auto-step-dot"></span><span class="auto-step-text">7. Mute global audio devices (no Discord bleed)</span></div>
+              <div class="auto-step-row" data-step="replay_buffer"><span class="auto-step-dot"></span><span class="auto-step-text">8. Start 30s Fragmented MP4 Replay Buffer</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer modal-footer-split">
+          <button id="open-manual-wizard-btn" class="link-btn" type="button">Manual Setup Guide (Step-by-Step)</button>
+          <button id="auto-done-btn" class="secondary-btn" type="button">Close</button>
+        </div>
+      </div>
+
+      <!-- Fallback View: Existing 4-Step Inline-SVG Manual Wizard -->
+      <div id="wizard-manual-view" class="modal-view hidden">
+        <div class="wizard-tabs">
+          <button class="wiz-tab active" data-step="1" type="button">1. OBS</button>
+          <button class="wiz-tab" data-step="2" type="button">2. WebSocket</button>
+          <button class="wiz-tab" data-step="3" type="button">3. Tracks</button>
+          <button class="wiz-tab" data-step="4" type="button">4. Scene</button>
+        </div>
+
+        <div class="modal-body">
+        <!-- Step 1: Install OBS Studio -->
+        <div class="wiz-pane" data-step="1">
+          <div class="wiz-live-pill" id="wiz-obs-status-1">Checking OBS Studio...</div>
+          <svg class="wiz-svg" viewBox="0 0 340 108" fill="none">
+            <rect x="4" y="4" width="332" height="100" rx="10" fill="#0b1017" stroke="#263244" />
+            <circle cx="54" cy="54" r="26" fill="#161d29" stroke="#22d3ee" stroke-width="2" />
+            <path d="M54 36a18 18 0 1 0 15.6 9" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" />
+            <circle cx="54" cy="54" r="5.5" fill="#22d3ee" />
+            <text x="96" y="38" fill="#f1f5f9" font-size="13" font-weight="700" font-family="Segoe UI, sans-serif">OBS Studio (Windows 64-bit)</text>
+            <text x="96" y="57" fill="#94a3b8" font-size="10.5" font-family="Segoe UI, sans-serif">Install OBS 30+ and leave it running in the background.</text>
+            <rect x="96" y="69" width="142" height="22" rx="5" fill="#132a36" stroke="#22d3ee" />
+            <text x="167" y="84" text-anchor="middle" fill="#22d3ee" font-size="10.5" font-weight="600" font-family="Segoe UI, sans-serif">obsproject.com/download</text>
+          </svg>
+          <ol class="wiz-steps">
+            <li>Click <strong>Download OBS Studio</strong> below and run the installer with default options.</li>
+            <li>Open <strong>OBS Studio</strong> and leave it open before moving to Step 2.</li>
+          </ol>
+          <button id="download-obs-btn" class="primary-btn" type="button">Download OBS Studio</button>
+        </div>
+
+        <!-- Step 2: Enable OBS WebSocket -->
+        <div class="wiz-pane hidden" data-step="2">
+          <div class="wiz-live-pill" id="wiz-obs-status-2">Waiting for OBS WebSocket...</div>
+          <svg class="wiz-svg" viewBox="0 0 340 152" fill="none">
+            <rect x="4" y="4" width="332" height="144" rx="10" fill="#0b1017" stroke="#263244" />
+            <!-- Top Menu Bar -->
+            <rect x="14" y="12" width="312" height="20" rx="4" fill="#161d29" />
+            <text x="22" y="26" fill="#64748b" font-size="9.5" font-family="Segoe UI, sans-serif">File   Edit   View   Docks   Profile   Scene Collection</text>
+            <rect x="262" y="14" width="36" height="16" rx="3" fill="#132a36" stroke="#22d3ee" />
+            <text x="280" y="25" text-anchor="middle" fill="#22d3ee" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">Tools</text>
+            <!-- Tools Dropdown -->
+            <rect x="128" y="34" width="198" height="22" rx="4" fill="#132a36" stroke="#22d3ee" />
+            <text x="136" y="49" fill="#f1f5f9" font-size="10" font-weight="600" font-family="Segoe UI, sans-serif">WebSocket Server Settings</text>
+            <!-- Settings Box -->
+            <rect x="14" y="62" width="312" height="78" rx="6" fill="#161d29" stroke="#334155" />
+            <!-- Enable WebSocket -->
+            <rect x="24" y="72" width="12" height="12" rx="2" fill="#22c55e" />
+            <path d="M26.5 78l2.5 2.5 4.5-4.5" stroke="#0b1017" stroke-width="1.8" stroke-linecap="round" />
+            <text x="42" y="82" fill="#f8fafc" font-size="10.5" font-weight="600" font-family="Segoe UI, sans-serif">Enable WebSocket server</text>
+            <text x="224" y="82" fill="#94a3b8" font-size="10" font-family="Segoe UI, sans-serif">Port:</text>
+            <rect x="250" y="70" width="44" height="16" rx="3" fill="#0b1017" stroke="#22d3ee" />
+            <text x="272" y="82" text-anchor="middle" fill="#22d3ee" font-size="10.5" font-weight="700" font-family="Segoe UI, sans-serif">4455</text>
+            <!-- UNCHECK Enable Authentication -->
+            <rect x="24" y="96" width="12" height="12" rx="2" fill="#0b1017" stroke="#ef4444" stroke-width="1.5" />
+            <text x="42" y="106" fill="#fca5a5" font-size="10.5" font-weight="700" font-family="Segoe UI, sans-serif">Enable Authentication</text>
+            <rect x="172" y="94" width="62" height="16" rx="3" fill="rgba(239,68,68,0.18)" stroke="#ef4444" />
+            <text x="203" y="105" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="800" font-family="Segoe UI, sans-serif">UNCHECK</text>
+            <!-- OK button -->
+            <rect x="272" y="114" width="44" height="18" rx="4" fill="#22d3ee" />
+            <text x="294" y="126" text-anchor="middle" fill="#082f49" font-size="10" font-weight="800" font-family="Segoe UI, sans-serif">OK</text>
+          </svg>
+          <ol class="wiz-steps">
+            <li>Top bar: <strong>Tools &rarr; WebSocket Server Settings</strong>.</li>
+            <li>Check <strong>Enable WebSocket server</strong> (Port <strong>4455</strong>).</li>
+            <li><strong>UNCHECK &ldquo;Enable Authentication&rdquo;</strong>.</li>
+            <li>Click <strong>OK</strong> (banner above turns green immediately).</li>
+          </ol>
+          <div class="inline-form">
+            <label class="field">
+              <span>WebSocket Password (leave blank if Auth unchecked)</span>
+              <input id="wiz-obs-password" type="password" placeholder="Leave blank when Authentication is unchecked" />
+            </label>
+            <button id="wiz-save-ws-btn" class="secondary-btn" type="button">Save &amp; Test</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Replay Buffer, 2 Tracks & Clean Audio -->
+        <div class="wiz-pane hidden" data-step="3">
+          <div class="wiz-live-pill" id="wiz-obs-status-3">Checking Replay Buffer...</div>
+          <svg class="wiz-svg" viewBox="0 0 340 162" fill="none">
+            <rect x="4" y="4" width="332" height="154" rx="10" fill="#0b1017" stroke="#263244" />
+            <!-- Left Sidebar -->
+            <rect x="12" y="12" width="66" height="138" rx="5" fill="#161d29" stroke="#334155" />
+            <rect x="16" y="18" width="58" height="18" rx="3" fill="#132a36" stroke="#22d3ee" />
+            <text x="45" y="30" text-anchor="middle" fill="#22d3ee" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">Output</text>
+            <rect x="16" y="42" width="58" height="18" rx="3" fill="#132a36" stroke="#22c55e" />
+            <text x="45" y="54" text-anchor="middle" fill="#4ade80" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">Audio</text>
+            <rect x="16" y="66" width="58" height="18" rx="3" fill="#132a36" stroke="#22d3ee" />
+            <text x="45" y="78" text-anchor="middle" fill="#22d3ee" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">Video</text>
+            <rect x="16" y="124" width="28" height="18" rx="3" fill="#1e293b" stroke="#22d3ee" />
+            <text x="30" y="136" text-anchor="middle" fill="#22d3ee" font-size="8.5" font-weight="700" font-family="Segoe UI, sans-serif">Apply</text>
+            <rect x="46" y="124" width="28" height="18" rx="3" fill="#22d3ee" />
+            <text x="60" y="136" text-anchor="middle" fill="#082f49" font-size="8.5" font-weight="800" font-family="Segoe UI, sans-serif">OK</text>
+
+            <!-- Output -> Recording & Replay Buffer -->
+            <rect x="86" y="12" width="242" height="72" rx="5" fill="#161d29" stroke="#334155" />
+            <text x="94" y="26" fill="#22d3ee" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">Output Mode: Advanced</text>
+            <text x="94" y="41" fill="#e2e8f0" font-size="9" font-family="Segoe UI, sans-serif">Recording &rarr; Format: Fragmented MP4 (.mp4)</text>
+            <text x="94" y="55" fill="#94a3b8" font-size="9" font-family="Segoe UI, sans-serif">Audio Track:</text>
+            <rect x="150" y="46" width="11" height="11" rx="2" fill="#22c55e" />
+            <text x="164" y="55" fill="#f8fafc" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">1</text>
+            <rect x="176" y="46" width="11" height="11" rx="2" fill="#22c55e" />
+            <text x="190" y="55" fill="#f8fafc" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">2</text>
+            <text x="206" y="55" fill="#64748b" font-size="9" font-family="Segoe UI, sans-serif">3 4 5 6</text>
+            <rect x="94" y="63" width="11" height="11" rx="2" fill="#22c55e" />
+            <text x="109" y="72" fill="#f8fafc" font-size="9" font-weight="600" font-family="Segoe UI, sans-serif">Replay Buffer: Enable  |  Max Time: 30 s</text>
+
+            <!-- Audio + Video -->
+            <rect x="86" y="90" width="242" height="60" rx="5" fill="#161d29" stroke="#334155" />
+            <text x="94" y="105" fill="#4ade80" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">Audio &rarr; Global Audio Devices</text>
+            <text x="94" y="119" fill="#e2e8f0" font-size="9" font-family="Segoe UI, sans-serif">Desktop Audio: Disabled  |  Mic/Aux: Disabled</text>
+            <text x="94" y="138" fill="#22d3ee" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">Video &rarr; Common FPS Values: 60</text>
+          </svg>
+          <ol class="wiz-steps">
+            <li>Bottom-right <strong>Settings &rarr; Output</strong> &rarr; set <strong>Output Mode</strong> to <strong>Advanced</strong>.</li>
+            <li><strong>Recording</strong> tab &rarr; set <strong>Recording Format</strong> to <strong>Fragmented MP4 (.mp4)</strong> and check Audio Tracks <strong>1</strong> &amp; <strong>2</strong>.</li>
+            <li><strong>Replay Buffer</strong> tab &rarr; check <strong>Enable Replay Buffer</strong> and set <strong>Maximum Replay Time</strong> to <strong>30 s</strong>.</li>
+            <li>Left sidebar <strong>Audio</strong> &rarr; under <strong>Global Audio Devices</strong>, set <strong>Desktop Audio</strong> and <strong>Mic/Auxiliary Audio</strong> to <strong>Disabled</strong> (prevents double audio &amp; Discord bleed).</li>
+            <li>Left sidebar <strong>Video</strong> &rarr; set <strong>Common FPS Values</strong> to <strong>60</strong> &rarr; click <strong>Apply</strong> then <strong>OK</strong>.</li>
+          </ol>
+          <button id="wiz-start-rb-btn" class="secondary-btn" type="button">Start Replay Buffer</button>
+        </div>
+
+        <!-- Step 4: 1-Click Auto-Configure OBS Scene -->
+        <div class="wiz-pane hidden" data-step="4">
+          <div class="wiz-live-pill" id="wiz-obs-status-4">Checking ConnorsClippings scene...</div>
+          <svg class="wiz-svg" viewBox="0 0 340 116" fill="none">
+            <rect x="4" y="4" width="332" height="108" rx="10" fill="#0b1017" stroke="#263244" />
+            <rect x="16" y="14" width="110" height="88" rx="6" fill="#161d29" stroke="#334155" />
+            <text x="24" y="30" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">SCENES</text>
+            <rect x="22" y="38" width="98" height="22" rx="4" fill="#132a36" stroke="#22d3ee" />
+            <text x="71" y="52" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="700" font-family="Segoe UI, sans-serif">ConnorsClippings</text>
+
+            <rect x="136" y="14" width="188" height="88" rx="6" fill="#161d29" stroke="#334155" />
+            <text x="146" y="30" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="Segoe UI, sans-serif">AUTO-CONFIGURED SOURCES</text>
+            <text x="146" y="48" fill="#f1f5f9" font-size="10" font-family="Segoe UI, sans-serif">&bull; CC_GameCapture (Window)</text>
+            <text x="146" y="67" fill="#22c55e" font-size="10" font-family="Segoe UI, sans-serif">&bull; CC_GameAudio  &rarr; Track 1</text>
+            <text x="146" y="86" fill="#22d3ee" font-size="10" font-family="Segoe UI, sans-serif">&bull; CC_MicAudio   &rarr; Track 2</text>
+          </svg>
+          <p class="wiz-desc">Creates <strong>ConnorsClippings</strong> with isolated Game &amp; Mic tracks, switches OBS to it, and starts your Replay Buffer automatically.</p>
+          <div class="wiz-options-row">
+            <label class="checkbox-row">
+              <input id="wiz-wgc-toggle" type="checkbox" />
+              <span>Use Windows Graphics Capture (anti-cheat games)</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="wiz-rnnoise-toggle" type="checkbox" checked />
+              <span>Attach RNNoise Mic Noise Suppression</span>
+            </label>
+          </div>
+          <div id="wiz-step4-hint" class="wiz-hint-box hidden"></div>
+          <div class="wiz-btn-row">
+            <button id="wiz-auto-config-btn" class="primary-btn" type="button">Auto-Configure OBS Scene</button>
+            <button id="wiz-start-rb-btn-2" class="secondary-btn" type="button">Start Replay Buffer</button>
+          </div>
+        </div>
+      </div>
+
+        <div class="modal-footer modal-footer-split">
+          <button id="back-to-auto-btn" class="link-btn" type="button">&larr; Back to 1-Click Setup</button>
+          <div class="footer-btn-pair">
+            <button id="wiz-prev-btn" class="secondary-btn" type="button">Back</button>
+            <button id="wiz-next-btn" class="primary-btn" type="button">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="settings-close-btn" class="icon-btn" type="button" title="Close Settings">&times;</button>
+      </div>
+      <form id="settings-form" class="modal-form">
+        <div class="modal-body settings-body">
+          <label class="field">
+            <span>Player Name</span>
+            <input id="cfg-player-name" type="text" placeholder="Connor" required />
+          </label>
+
+          <div class="field-grid-2">
+            <label class="field">
+              <span>OBS Port</span>
+              <input id="cfg-obs-port" type="number" min="1" max="65535" />
+            </label>
+            <label class="field">
+              <span>OBS WebSocket Password</span>
+              <input id="cfg-obs-password" type="password" placeholder="Optional" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Relay WebSocket URL</span>
+            <input id="cfg-relay-url" type="text" placeholder="wss://your-relay.onrender.com/ws" />
+          </label>
+
+          <label class="field">
+            <span>Apps Script Uploader URL</span>
+            <input id="cfg-apps-script-url" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+          </label>
+
+          <div class="field-grid-2">
+            <label class="field">
+              <span>Room Secret</span>
+              <input id="cfg-room-secret" type="password" />
+            </label>
+            <label class="field">
+              <span>Upload Secret (optional)</span>
+              <input id="cfg-upload-secret" type="password" placeholder="Defaults to Room Secret" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Game Capture Mode</span>
+            <select id="cfg-capture-mode">
+              <option value="game_capture">Game Capture (Best Performance)</option>
+              <option value="window_capture">Window Capture (WGC / Anti-Cheat)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Extra Game Executables (optional)</span>
+            <input id="cfg-extra-game-exes" type="text" placeholder="MyGame.exe, AnotherGame.exe" />
+          </label>
+
+          <div class="toggles-stack">
+            <label class="checkbox-row">
+              <input id="cfg-auto-lock" type="checkbox" />
+              <span>Auto-lock foreground Steam game</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="cfg-auto-launch-obs" type="checkbox" />
+              <span>Auto-launch OBS in background on startup</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="cfg-rnnoise" type="checkbox" />
+              <span>Enable RNNoise mic noise suppression</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="cfg-keep-local" type="checkbox" />
+              <span>Keep local copy after Drive upload (disable auto-delete)</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="cfg-min-tray" type="checkbox" />
+              <span>Minimize to system tray on close</span>
+            </label>
+          </div>
+
+          <div class="settings-tools-row">
+            <button id="settings-wizard-btn" class="secondary-btn" type="button">Open Setup Wizard</button>
+            <button id="test-clip-btn" class="accent-btn" type="button">Test Clip</button>
+          </div>
+
+          <div class="reset-section">
+            <div class="reset-section-header">
+              <span class="reset-section-title">Troubleshooting / Reset</span>
+              <button id="open-reset-confirm-btn" class="danger-outline-btn" type="button">Reset Setup</button>
+            </div>
+            <div id="reset-confirm-panel" class="reset-confirm-panel hidden">
+              <p class="reset-confirm-desc">
+                Closes OBS and removes only Connor&apos;s Clippings settings, profile, and scene. Your personal OBS profiles stay untouched.
+              </p>
+              <label class="checkbox-row">
+                <input id="reset-disable-ws" type="checkbox" />
+                <span>Also disable OBS WebSocket (clean first-time test)</span>
+              </label>
+              <div class="reset-confirm-actions">
+                <button id="cancel-reset-btn" class="secondary-btn" type="button">Cancel</button>
+                <button id="confirm-reset-btn" class="danger-btn" type="button">Confirm Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="settings-cancel-btn" class="secondary-btn" type="button">Cancel</button>
+          <button class="primary-btn" type="submit">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

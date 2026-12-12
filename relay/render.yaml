@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: connors-clippings-relay
+    runtime: python
+    rootDir: relay
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: DISCORD_CHANNEL_ID
+        sync: false
+      - key: ROOM_SECRET
+        sync: false
+      - key: MOCK_DISCORD
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.12.7"

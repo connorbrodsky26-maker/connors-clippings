@@ -1,0 +1,21 @@
+{
+  "relay_ws_url": "wss://your-relay.onrender.com/ws",
+  "apps_script_url": "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec",
+  "room_secret": "",
+  "upload_secret": "",
+  "player_name": "",
+  "obs_host": "127.0.0.1",
+  "obs_port": 4455,
+  "obs_password": "",
+  "obs_scene_name": "ConnorsClippings",
+  "capture_mode": "game_capture",
+  "mic_rnnoise": true,
+  "auto_lock_game": true,
+  "extra_game_exes": "",
+  "auto_launch_obs": false,
+  "keep_local_copy": false,
+  "chime_enabled": true,
+  "minimize_to_tray": true,
+  "hotkey": "F9",
+  "buffer_seconds": 30
+}
